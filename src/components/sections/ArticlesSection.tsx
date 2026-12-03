@@ -1,38 +1,77 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { ArrowRight, Calendar, Clock } from 'lucide-react'
+import Carousel from '@/components/shared/Carousel'
+import VisualCover from '@/components/shared/VisualCover'
+import { formatDisplayDate } from '@/lib/utils'
 import type { Article } from '@/types/portfolio'
 
 export default function ArticlesSection({ articles }: { articles: Article[] }) {
+  const featured = articles.slice(0, 4)
+
   return (
-    <section id="articles" className="border-t border-border bg-background py-24">
+    <section id="articles" className="border-b border-border bg-background py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 flex items-end justify-between gap-4">
+        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-primary">Articles</p>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Engineering notes and practical lessons.</h2>
+            <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              Technical Articles
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight text-text-main sm:text-3xl">
+              Engineering notes &amp; architecture guides.
+            </h2>
           </div>
-          <Link href="/articles" className="hidden text-sm font-semibold text-primary hover:text-cyan-300 md:inline-flex">View Journal →</Link>
+          <Link
+            href="/articles"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-primary transition hover:text-cyan"
+          >
+            Explore All Articles <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {articles.map((article) => (
-            <article key={article.slug} className="group overflow-hidden rounded-2xl border border-border bg-surface/70">
-              <div className="relative h-52 overflow-hidden border-b border-border">
-                {article.coverImage && <Image src={article.coverImage} alt={article.title} fill sizes="(max-width: 1280px) 33vw, 400px" className="object-cover transition duration-500 group-hover:scale-105" />}
-              </div>
-              <div className="p-5">
-                <div className="mb-3 flex flex-wrap gap-2">
-                  {article.tags.map((tag) => (
-                    <span key={tag} className="rounded-full border border-border bg-background px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-slate-300">{tag}</span>
-                  ))}
+        <Carousel itemCount={featured.length} label="Featured technical articles">
+          {featured.map((article) => (
+            <article
+              key={article.slug}
+              className="group flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xs transition hover:border-electric/50 hover:shadow-md sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
+            >
+              <VisualCover
+                src={article.coverImage}
+                alt={article.title}
+                category={article.category}
+                sizes="(max-width: 1280px) 50vw, 400px"
+                className="h-44"
+              />
+
+              <div className="flex flex-1 flex-col p-6">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className="font-semibold uppercase tracking-[0.14em] text-primary">{article.category}</span>
+                  <span className="inline-flex items-center gap-1 text-text-muted">
+                    <Clock className="h-3 w-3 text-cyan" /> {article.readingTime} min
+                  </span>
                 </div>
-                <h3 className="mb-3 text-xl font-semibold text-white">{article.title}</h3>
-                <p className="mb-5 text-sm leading-6 text-slate-300">{article.excerpt}</p>
-                <Link href={`/articles/${article.slug}`} className="inline-flex items-center text-sm font-semibold text-primary hover:text-cyan-300">Read article →</Link>
+
+                <h3 className="text-lg font-bold leading-snug text-text-main transition group-hover:text-primary">
+                  <Link href={`/articles/${article.slug}`}>{article.title}</Link>
+                </h3>
+
+                <p className="mt-2.5 line-clamp-2 flex-1 text-sm leading-6 text-text-muted">{article.excerpt}</p>
+
+                <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs text-text-muted">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-electric" />
+                    {formatDisplayDate(article.publishedDate) || article.author}
+                  </span>
+                  <Link
+                    href={`/articles/${article.slug}`}
+                    className="inline-flex items-center gap-1 font-semibold text-primary transition hover:text-cyan"
+                  >
+                    Read <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
             </article>
           ))}
-        </div>
+        </Carousel>
       </div>
     </section>
   )

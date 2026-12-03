@@ -1,29 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #0b0d12;
-  --color-surface: #11161d;
-  --color-surface-hover: #171d27;
-  --color-primary: #14b8a6;
-  --color-primary-dark: #0f766e;
-  --color-accent: #f59e0b;
-  --color-danger: #ef4444;
-  --color-success: #22c55e;
-  --color-text-main: #f8fafc;
-  --color-text-muted: #94a3b8;
-  --color-border: #1f2a36;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-background: #FFFFFF;
+  --color-surface: #F5F9FF;
+  --color-card: #FFFFFF;
+  --color-surface-hover: #EFF6FF;
+  --color-primary: #2563EB;
+  --color-primary-dark: #1D4ED8;
+  --color-electric: #3B82F6;
+  --color-cyan: #06B6D4;
+  --color-accent: #06B6D4;
+  --color-danger: #EF4444;
+  --color-success: #16A34A;
+  --color-text-main: #0F172A;
+  --color-text-muted: #64748B;
+  --color-border: #E2E8F0;
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 @layer base {
   :root {
-    --background: var(--color-background);
-    --foreground: var(--color-text-main);
+    --background: #FFFFFF;
+    --foreground: #0F172A;
   }
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
@@ -32,7 +36,7 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   a {
@@ -41,6 +45,11 @@
 
   * {
     box-sizing: border-box;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
   }
 }
 
@@ -58,20 +67,21 @@
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0d12;
+  background: #F5F9FF;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2a36;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #243243;
+  background: #94A3B8;
 }
 
 .font-mono {
@@ -79,12 +89,28 @@
 }
 
 .glass-panel {
-  background: rgba(17, 22, 29, 0.8);
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
   backdrop-filter: blur(12px);
+}
+
+.engineering-grid {
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .section-shell {
   @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
 }
-

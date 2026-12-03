@@ -1,85 +1,118 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowRight, BriefcaseBusiness, Download, Mail, ServerCog, ShieldCheck, TerminalSquare } from 'lucide-react'
+import { ArrowRight, Code2, Download, MapPin, Share2 } from 'lucide-react'
 import type { SiteSettings } from '@/types/portfolio'
 
-const statusRows = [
-  ['AWS', 'ONLINE'],
-  ['KUBERNETES', 'ACTIVE'],
-  ['CI/CD', 'RUNNING'],
-  ['MONITORING', 'ONLINE'],
-  ['SECURITY', 'ENABLED'],
-  ['INFRASTRUCTURE', 'READY'],
-]
-
 export default function HeroSection({ settings }: { settings: SiteSettings }) {
+  const portraitSrc = settings.profileImage?.trim() || '/myphoto.png'
+
   return (
-    <section className="relative isolate overflow-hidden border-b border-border bg-[radial-gradient(circle_at_top,_rgba(20,184,166,0.15),_transparent_35%),_linear-gradient(180deg,_rgba(15,17,21,1),_rgba(15,17,21,0.96))]">
-      <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:36px_36px]" />
-      <div className="mx-auto grid min-h-[88vh] max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:px-8 lg:py-24">
-        <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="relative z-10">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/8 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-primary shadow-[inset_0_0_30px_rgba(20,184,166,0.08)]">
-            <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-            {settings.availabilityStatus}
+    <section className="relative isolate overflow-hidden border-b border-border bg-[radial-gradient(ellipse_at_top_right,_rgba(6,182,212,0.09),_transparent_50%),radial-gradient(ellipse_at_bottom_left,_rgba(37,99,235,0.07),_transparent_52%),#FFFFFF]">
+      <div className="engineering-grid absolute inset-0 opacity-80" aria-hidden="true" />
+
+      <div className="relative mx-auto grid min-h-[80vh] max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.12fr_0.88fr] lg:px-8 lg:py-20">
+        <div className="order-2 lg:order-1">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-surface px-3.5 py-1 font-mono text-xs font-medium text-primary">
+              <span className="h-2 w-2 rounded-full bg-cyan" />
+              {settings.availabilityStatus}
+            </span>
+            {settings.location && (
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-text-muted">
+                <MapPin className="h-3.5 w-3.5 text-electric" />
+                {settings.location}
+              </span>
+            )}
           </div>
 
-          <h1 className="max-w-3xl text-4xl font-black tracking-[-0.07em] text-white sm:text-5xl lg:text-7xl">
-            I build <span className="bg-gradient-to-r from-primary via-cyan-300 to-sky-400 bg-clip-text text-transparent">reliable infrastructure</span> for modern applications.
+          <h1 className="text-4xl font-bold tracking-tight text-text-main sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+            {settings.name}
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg text-slate-300">
-            {settings.shortTagline}
+          <p className="mt-3 font-mono text-lg font-semibold text-primary sm:text-xl">
+            {settings.professionalTitle} <span className="text-cyan">•</span> Cloud, Linux &amp; Security
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link href="/#projects" className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300">
+          <p className="mt-5 max-w-xl text-base leading-7 text-text-muted sm:text-lg">
+            Designing resilient AWS and on-premises Linux infrastructure with HashiCorp Vault, Wazuh SIEM, Docker, Kubernetes, and automated CI/CD pipelines.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark"
+            >
               View Projects <ArrowRight className="h-4 w-4" />
             </Link>
-            <a href="/resume" className="inline-flex items-center gap-2 rounded-md border border-border bg-surface/70 px-5 py-3 text-sm font-semibold text-white transition hover:border-primary/60 hover:text-primary">
-              <Download className="h-4 w-4" /> Download Resume
+            <a
+              href="/resume"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-5 py-3 text-sm font-semibold text-text-main shadow-2xs transition hover:border-electric hover:bg-surface hover:text-primary"
+            >
+              <Download className="h-4 w-4 text-cyan" /> Download Resume
             </a>
-            <Link href="/#contact" className="inline-flex items-center gap-2 rounded-md border border-border px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-border/80 hover:bg-surface/70">
-              <Mail className="h-4 w-4" /> Contact Me
-            </Link>
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-3 text-xs uppercase tracking-[0.18em] text-slate-400">
-            {['AWS', 'Linux', 'Docker', 'Kubernetes', 'Terraform', 'ArgoCD', 'Prometheus', 'Grafana'].map((tech) => (
-              <span key={tech} className="rounded-full border border-border bg-surface/60 px-2.5 py-1.5 text-[10px]">{tech}</span>
-            ))}
+          <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-border pt-6 text-sm">
+            {settings.github && (
+              <a
+                href={settings.github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 font-mono text-xs font-medium text-text-muted transition hover:text-primary"
+              >
+                <Code2 className="h-4 w-4 text-primary" />
+                GitHub
+              </a>
+            )}
+            {settings.linkedin && (
+              <a
+                href={settings.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 font-mono text-xs font-medium text-text-muted transition hover:text-primary"
+              >
+                <Share2 className="h-4 w-4 text-cyan" />
+                LinkedIn
+              </a>
+            )}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.55, delay: 0.1 }} className="relative z-10">
-          <div className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-primary/30 via-cyan-500/10 to-transparent blur-2xl" />
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-[#090b10]/90 shadow-[0_0_0_1px_rgba(148,163,184,0.06),0_30px_70px_rgba(2,6,23,0.8)]">
-            <div className="flex items-center justify-between border-b border-border bg-surface/80 px-4 py-3">
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-red-400/80" />
-                <span className="h-3 w-3 rounded-full bg-amber-400/80" />
-                <span className="h-3 w-3 rounded-full bg-green-400/80" />
+        <motion.div
+          initial={{ y: 10 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="order-1 flex justify-center lg:order-2 lg:justify-end"
+        >
+          <div className="relative w-full max-w-[350px] sm:max-w-[400px]">
+            <div
+              aria-hidden="true"
+              className="absolute -right-3 -top-3 h-24 w-24 rounded-2xl border border-cyan/35 bg-cyan/10"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-3 -left-3 h-24 w-24 rounded-2xl border border-primary/25 bg-primary/10"
+            />
+
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-white p-2 shadow-[0_20px_50px_rgba(15,23,42,0.10)]">
+              <div className="overflow-hidden rounded-xl bg-surface">
+                <Image
+                  src={portraitSrc}
+                  alt={`${settings.name} — ${settings.professionalTitle}`}
+                  width={941}
+                  height={896}
+                  priority
+                  sizes="(max-width: 768px) 90vw, 400px"
+                  className="block h-auto w-full object-cover object-top"
+                />
               </div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">system-status.sh</span>
-            </div>
 
-            <div className="space-y-6 p-6 font-mono text-sm text-slate-200">
-              <div className="text-xs uppercase tracking-[0.2em] text-slate-400">Infrastructure Status</div>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                {statusRows.map(([label, value]) => (
-                  <div key={label} className="flex items-center justify-between gap-3 rounded border border-border bg-surface/40 px-2 py-2 text-[11px] uppercase tracking-[0.14em]">
-                    <span className="text-slate-300">{label}</span>
-                    <span className={value === 'ONLINE' || value === 'RUNNING' || value === 'ACTIVE' ? 'text-primary' : value === 'READY' ? 'text-cyan-300' : 'text-amber-300'}>{value}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid gap-3 border-t border-border pt-4 text-[11px] text-slate-400">
-                <div className="flex items-center gap-2"><TerminalSquare className="h-4 w-4 text-primary" /> Build pipeline healthy</div>
-                <div className="flex items-center gap-2"><ServerCog className="h-4 w-4 text-cyan-300" /> Cloud workloads provisioned</div>
-                <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-400" /> Security controls enabled</div>
-                <div className="flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4 text-amber-300" /> Available for design and delivery work</div>
+              <div className="mt-2 flex items-center justify-between rounded-lg bg-surface px-3.5 py-2.5 font-mono text-xs">
+                <span className="font-semibold text-text-main">{settings.name}</span>
+                <span className="text-primary">DevOps Engineer-I</span>
               </div>
             </div>
           </div>

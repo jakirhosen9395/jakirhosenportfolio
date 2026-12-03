@@ -11,8 +11,8 @@ type SanityImageSource = {
 }
 
 const imageBuilder = createImageUrlBuilder({
-  projectId: projectId || '',
-  dataset: dataset || '',
+  projectId: projectId || 'unconfigured',
+  dataset: dataset || 'production',
 })
 
 export const urlForImage = (source: SanityImageSource) => {

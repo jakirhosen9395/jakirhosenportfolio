@@ -4,7 +4,7 @@ import { getPortfolioContent } from '@/sanity/lib/content'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://your-project.vercel.app'
   const { articles, projects } = await getPortfolioContent()
-  const staticRoutes = ['', '/projects', '/articles', '/contact']
+  const staticRoutes = ['', '/about', '/projects', '/articles', '/contact']
 
   return [
     ...staticRoutes.map((route) => ({

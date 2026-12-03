@@ -1,12 +1,33 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, Code2, ExternalLink, Link2 } from 'lucide-react'
+import { ArrowLeft, Code2, ExternalLink, GitBranch, Link2 } from 'lucide-react'
 import { notFound } from 'next/navigation'
+import { TechBadge } from '@/components/shared/TechLogo'
+import VisualCover from '@/components/shared/VisualCover'
+import { slugifyHeading } from '@/lib/utils'
 import { getPortfolioContent } from '@/sanity/lib/content'
 
 export async function generateStaticParams() {
   const { projects } = await getPortfolioContent()
   return projects.map((project) => ({ slug: project.slug }))
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const { projects } = await getPortfolioContent()
+  const project = projects.find((item) => item.slug === slug)
+  if (!project) return {}
+  return {
+    title: project.title,
+    description: project.shortDescription,
+    openGraph: {
+      title: project.title,
+      description: project.shortDescription,
+      type: 'article',
+      images: project.coverImage ? [project.coverImage] : undefined,
+    },
+  }
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -18,55 +39,92 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     return notFound()
   }
 
-  const sections: Array<[string, string[]]> = [
-    ['The Problem', project.problem],
-    ['Objectives', project.objectives],
-    ['Architecture', project.architecture],
-    ['Infrastructure', project.infrastructure],
-    ['Deployment', project.deployment],
-    ['CI/CD', project.cicd],
-    ['Security', project.security],
-    ['Observability', project.observability],
-    ['Troubleshooting', project.troubleshooting],
-    ['Lessons Learned', project.lessonsLearned],
-  ]
+  const sections: Array<[string, string[]]> = (
+    [
+      ['The Problem', project.problem],
+      ['Objectives', project.objectives],
+      ['Architecture', project.architecture],
+      ['Infrastructure', project.infrastructure],
+      ['Deployment', project.deployment],
+      ['CI/CD', project.cicd],
+      ['Security', project.security],
+      ['Observability', project.observability],
+      ['Troubleshooting', project.troubleshooting],
+      ['Lessons Learned', project.lessonsLearned],
+    ] satisfies Array<[string, string[]]>
+  ).filter(([, items]) => items.length > 0)
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
-      <Link href="/projects" className="mb-8 inline-flex items-center gap-2 text-sm text-slate-300 hover:text-primary">
+    <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <Link href="/projects" className="mb-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-text-muted transition hover:text-primary">
         <ArrowLeft className="h-4 w-4" /> Back to projects
       </Link>
 
-      <header className="mb-10 overflow-hidden rounded-2xl border border-border bg-surface/70">
-        <div className="relative h-72 w-full">
-          {project.coverImage && <Image src={project.coverImage} alt={project.title} fill sizes="(max-width: 1024px) 100vw, 900px" className="object-cover" />}
-        </div>
+      <header className="mb-10 overflow-hidden rounded-2xl border border-border bg-white shadow-xs">
+        <VisualCover
+          src={project.coverImage}
+          alt={project.title}
+          category={project.category}
+          sizes="(max-width: 1024px) 100vw, 1024px"
+          className="h-60 sm:h-68"
+          priority
+        />
+
         <div className="space-y-6 p-6 md:p-8">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">{project.category}</span>
-            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[10px] uppercase tracking-[0.18em] text-emerald-300">{project.status}</span>
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">{project.category}</span>
+            <span className="rounded-full border border-primary/20 bg-surface px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+              {project.status}
+            </span>
           </div>
 
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">{project.title}</h1>
-              <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-300">{project.shortDescription}</p>
+              <h1 className="text-3xl font-bold tracking-tight text-text-main sm:text-4xl lg:text-5xl">{project.title}</h1>
+              <p className="mt-4 max-w-3xl text-base leading-7 text-text-muted sm:text-lg">
+                {project.description || project.shortDescription}
+              </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex shrink-0 flex-wrap gap-3">
               {project.githubUrl && (
-                <a href={project.githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2 text-sm text-white hover:border-primary/60 hover:text-primary">
-                  <Code2 className="h-4 w-4" /> View Source
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-main transition hover:border-electric hover:text-primary"
+                >
+                  <Code2 className="h-4 w-4 text-primary" /> GitHub Repo
+                </a>
+              )}
+              {project.gitlabUrl && (
+                <a
+                  href={project.gitlabUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-main transition hover:border-electric hover:text-primary"
+                >
+                  <GitBranch className="h-4 w-4 text-primary" /> GitLab Repo
                 </a>
               )}
               {project.liveUrl && (
-                <a href={project.liveUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2 text-sm text-white hover:border-primary/60 hover:text-primary">
-                  <ExternalLink className="h-4 w-4" /> Live Demo
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-main transition hover:border-electric hover:text-primary"
+                >
+                  <ExternalLink className="h-4 w-4 text-cyan" /> Live Demo
                 </a>
               )}
               {project.documentationUrl && (
-                <a href={project.documentationUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2 text-sm text-white hover:border-primary/60 hover:text-primary">
-                  <Link2 className="h-4 w-4" /> Docs
+                <a
+                  href={project.documentationUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-main transition hover:border-electric hover:text-primary"
+                >
+                  <Link2 className="h-4 w-4 text-primary" /> Docs
                 </a>
               )}
             </div>
@@ -74,21 +132,21 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
           <div className="flex flex-wrap gap-2">
             {project.technologies.map((technology) => (
-              <span key={technology} className="rounded-full border border-border bg-background px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-slate-300">{technology}</span>
+              <TechBadge key={technology} name={technology} />
             ))}
           </div>
         </div>
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="space-y-10">
+      <div className="grid gap-10 lg:grid-cols-[1.25fr_0.75fr]">
+        <div className="space-y-6">
           {sections.map(([heading, items]) => (
-            <section key={heading} className="rounded-2xl border border-border bg-surface/60 p-6">
-              <h2 className="mb-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">{heading}</h2>
-              <ul className="space-y-3 text-slate-300">
+            <section key={heading} id={slugifyHeading(heading)} className="rounded-2xl border border-border bg-white p-6 shadow-xs">
+              <h2 className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">{heading}</h2>
+              <ul className="space-y-3 text-text-muted">
                 {items.map((item) => (
-                  <li key={item} className="flex gap-3 leading-7 text-base">
-                    <span className="mt-2 inline-block h-2 w-2 shrink-0 rounded-full bg-primary" />
+                  <li key={item} className="flex gap-3 text-base leading-7">
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -97,27 +155,36 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           ))}
         </div>
 
-        <aside className="space-y-6">
-          <div className="rounded-2xl border border-border bg-surface/70 p-6">
-            <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-primary">Engineering flow</h3>
-            <div className="space-y-3 text-sm text-slate-300">
-              <div className="rounded border border-border bg-background px-3 py-2">Requirement → Architecture</div>
-              <div className="rounded border border-border bg-background px-3 py-2">Infrastructure → Automation</div>
-              <div className="rounded border border-border bg-background px-3 py-2">Deployment → Monitoring</div>
-              <div className="rounded border border-border bg-background px-3 py-2">Security → Troubleshooting</div>
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          {sections.length > 0 && (
+            <div className="rounded-2xl border border-border bg-white p-6 shadow-xs">
+              <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">Case Study Sections</h3>
+              <nav aria-label="Case study sections" className="space-y-1.5">
+                {sections.map(([heading]) => (
+                  <a
+                    key={heading}
+                    href={`#${slugifyHeading(heading)}`}
+                    className="block rounded-lg px-3 py-1.5 text-sm text-text-muted transition hover:bg-surface hover:text-primary"
+                  >
+                    {heading}
+                  </a>
+                ))}
+              </nav>
             </div>
-          </div>
+          )}
 
-          <div className="rounded-2xl border border-border bg-surface/70 p-6">
-            <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-primary">Gallery</h3>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              {project.gallery.map((image) => (
-                <div key={image} className="relative h-28 overflow-hidden rounded-lg border border-border">
-                  <Image src={image} alt={project.title} fill sizes="(max-width: 1024px) 50vw, 400px" className="object-cover" />
-                </div>
-              ))}
+          {project.gallery.length > 0 && (
+            <div className="rounded-2xl border border-border bg-white p-6 shadow-xs">
+              <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">Gallery</h3>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                {project.gallery.map((image) => (
+                  <div key={image} className="relative h-36 overflow-hidden rounded-lg border border-border">
+                    <Image src={image} alt={project.title} fill sizes="(max-width: 1024px) 50vw, 400px" className="object-cover" />
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </aside>
       </div>
     </main>

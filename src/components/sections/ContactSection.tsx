@@ -1,63 +1,75 @@
-import { Mail, BriefcaseBusiness, Code2, Terminal } from 'lucide-react'
-import type { SiteSettings } from '@/types/portfolio'
+import Link from 'next/link'
+import { ArrowRight, Code2, Mail, MapPin, Share2 } from 'lucide-react'
 import ContactForm from '@/components/forms/ContactForm'
+import type { SiteSettings } from '@/types/portfolio'
 
 export default function ContactSection({ settings }: { settings: SiteSettings }) {
   return (
-    <section id="contact" className="py-24 relative border-t border-border bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold mb-12 font-mono text-center md:text-left">
-          <span className="text-primary mr-2">/</span>contact
-        </h2>
-        
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          <div>
-            <h3 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              Let us build <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">reliable infrastructure.</span>
-            </h3>
-            <p className="text-text-muted mb-8 text-lg">
-              I am currently available for full-time roles in DevOps, Cloud, and Platform Engineering. Whether you have a question or just want to say hi, I will try my best to get back to you!
+    <section id="contact" className="bg-surface py-16 lg:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              Contact
             </p>
-            
-            <div className="space-y-6">
-              {settings.email && <a href={`mailto:${settings.email}`} className="flex items-center gap-4 text-text-muted hover:text-primary transition-colors group">
-                <div className="w-12 h-12 rounded-full bg-surface border border-border flex items-center justify-center group-hover:border-primary/50 transition-colors">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-sm font-mono mb-1 text-text-main">Email</div>
-                  <div className="text-lg">{settings.email}</div>
-                </div>
-              </a>}
-              
-              {settings.linkedin && <a href={settings.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-4 text-text-muted hover:text-primary transition-colors group">
-                <div className="w-12 h-12 rounded-full bg-surface border border-border flex items-center justify-center group-hover:border-primary/50 transition-colors">
-                  <BriefcaseBusiness className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-sm font-mono mb-1 text-text-main">LinkedIn</div>
-                  <div className="text-lg">Connect professionally</div>
-                </div>
-              </a>}
+            <h2 className="text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
+              Let&apos;s build <span className="text-primary">reliable infrastructure.</span>
+            </h2>
+            <p className="mt-4 text-base leading-7 text-text-muted">
+              Available for DevOps, Cloud Infrastructure, and Security Operations conversations.
+            </p>
 
-              {settings.github && <a href={settings.github} target="_blank" rel="noreferrer" className="flex items-center gap-4 text-text-muted hover:text-primary transition-colors group">
-                <div className="w-12 h-12 rounded-full bg-surface border border-border flex items-center justify-center group-hover:border-primary/50 transition-colors">
-                  <Code2 className="w-5 h-5" />
+            <div className="mt-8 space-y-3">
+              {settings.email && (
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm font-medium text-text-main shadow-2xs transition hover:border-electric hover:text-primary"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate">{settings.email}</span>
+                </a>
+              )}
+
+              {settings.location && (
+                <div className="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-muted shadow-2xs">
+                  <MapPin className="h-4 w-4 shrink-0 text-cyan" />
+                  <span>{settings.location}</span>
                 </div>
-                <div>
-                  <div className="text-sm font-mono mb-1 text-text-main">GitHub</div>
-                  <div className="text-lg">Explore my code</div>
-                </div>
-              </a>}
+              )}
+
+              <div className="flex flex-wrap gap-3 pt-2">
+                {settings.github && (
+                  <a
+                    href={settings.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3.5 py-2 font-mono text-xs font-medium text-text-main shadow-2xs transition hover:border-electric hover:text-primary"
+                  >
+                    <Code2 className="h-3.5 w-3.5 text-primary" /> GitHub
+                  </a>
+                )}
+                {settings.linkedin && (
+                  <a
+                    href={settings.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3.5 py-2 font-mono text-xs font-medium text-text-main shadow-2xs transition hover:border-electric hover:text-primary"
+                  >
+                    <Share2 className="h-3.5 w-3.5 text-cyan" /> LinkedIn
+                  </a>
+                )}
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 py-2 font-mono text-xs font-semibold text-primary shadow-2xs transition hover:border-electric"
+                >
+                  More Details <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
-          
-          <div className="glass-panel p-8 rounded-xl relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <Terminal className="w-24 h-24" />
-            </div>
-            
-            <ContactForm className="relative z-10" />
+
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
+            <ContactForm />
           </div>
         </div>
       </div>

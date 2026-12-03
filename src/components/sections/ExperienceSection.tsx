@@ -1,63 +1,84 @@
-import { Calendar, MapPin, Building2 } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Building2, Calendar } from 'lucide-react'
+import { TechBadge } from '@/components/shared/TechLogo'
 import type { Experience } from '@/types/portfolio'
 
-export default function ExperienceSection({ experiences }: { experiences: Experience[] }) {
+export default function ExperienceSection({
+  experiences,
+  compact = true,
+}: {
+  experiences: Experience[]
+  compact?: boolean
+}) {
   return (
-    <section id="experience" className="py-24 relative border-t border-border bg-background">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold mb-16 font-mono">
-          <span className="text-primary mr-2">/</span>experience
-        </h2>
-        
-        <div className="space-y-12">
-          {experiences.map((exp, idx) => (
-            <div key={idx} className="relative pl-8 md:pl-0">
-              <div className="md:grid md:grid-cols-4 md:gap-8 items-start">
-                {/* Timeline dot & line (mobile) */}
-                <div className="absolute left-0 top-2 bottom-0 w-px bg-border md:hidden"></div>
-                <div className="absolute left-[-4px] top-2 w-2 h-2 rounded-full bg-primary md:hidden"></div>
-                
-                <div className="mb-4 md:mb-0 md:col-span-1 pt-1">
-                  <div className="flex items-center gap-2 text-sm text-text-muted font-mono mb-2">
-                    <Calendar className="w-4 h-4" />
-                    <span>{exp.period}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-text-muted font-mono mb-2">
-                    <MapPin className="w-4 h-4" />
-                    <span>{exp.location}</span>
-                  </div>
-                </div>
-                
-                <div className="md:col-span-3 glass-panel p-6 md:p-8 rounded-lg relative">
-                  {/* Timeline dot & line (desktop) */}
-                  <div className="hidden md:block absolute -left-12 top-8 bottom-[-4rem] w-px bg-border"></div>
-                  <div className="hidden md:block absolute -left-[53px] top-8 w-3 h-3 rounded-full bg-surface border-2 border-primary z-10"></div>
-                  
-                  <h3 className="text-xl font-bold text-text-main mb-1">{exp.role}</h3>
-                  <div className="flex items-center gap-2 text-primary font-mono text-sm mb-4">
-                    <Building2 className="w-4 h-4" />
-                    {exp.company}
-                  </div>
-                  
-                  <p className="text-text-muted mb-6">{exp.description}</p>
-                  
-                  <ul className="space-y-2 mb-6 text-sm text-text-muted">
-                    {exp.responsibilities.map((task, tIdx) => (
-                      <li key={tIdx} className="flex items-start gap-2">
-                        <span className="text-primary mt-1">▹</span>
-                        <span>{task}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  
-                  <div className="flex flex-wrap gap-2">
-                    {exp.technologies.map((tech, tcIdx) => (
-                      <span key={tcIdx} className="text-xs font-medium bg-surface border border-border px-2 py-1 rounded text-text-muted">
-                        {tech}
-                      </span>
-                    ))}
+    <section id="experience" className="border-b border-border bg-surface py-16 lg:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              Experience
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight text-text-main sm:text-3xl">
+              Career progression in DevOps &amp; infrastructure.
+            </h2>
+          </div>
+          {compact && (
+            <Link
+              href="/about#experience"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-primary transition hover:text-cyan"
+            >
+              Full Experience &amp; Credentials <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
+
+        <div className={compact ? 'grid gap-5 md:grid-cols-2' : 'space-y-6'}>
+          {experiences.map((exp) => (
+            <div
+              key={`${exp.company}-${exp.role}-${exp.period}`}
+              className="rounded-2xl border border-border bg-white p-6 shadow-xs transition hover:border-electric/45"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-bold text-text-main">{exp.role}</h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-xs text-primary">
+                    <span className="inline-flex items-center gap-1.5 font-semibold">
+                      <Building2 className="h-3.5 w-3.5 text-cyan" />
+                      {exp.company}
+                    </span>
+                    {exp.context && <span className="text-text-muted">• {exp.context}</span>}
                   </div>
                 </div>
+
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                    exp.current
+                      ? 'border-primary/30 bg-surface text-primary'
+                      : 'border-border bg-surface/70 text-text-muted'
+                  }`}
+                >
+                  <Calendar className="h-3 w-3" />
+                  {exp.period}
+                </span>
+              </div>
+
+              <p className="mt-3 text-sm leading-6 text-text-muted">{exp.description}</p>
+
+              {!compact && exp.responsibilities.length > 0 && (
+                <ul className="mt-4 space-y-2 border-t border-border pt-4 text-sm leading-6 text-text-muted">
+                  {exp.responsibilities.map((task) => (
+                    <li key={task} className="flex items-start gap-2.5">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan" />
+                      <span>{task}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {(compact ? exp.technologies.slice(0, 4) : exp.technologies).map((tech) => (
+                  <TechBadge key={tech} name={tech} compact />
+                ))}
               </div>
             </div>
           ))}

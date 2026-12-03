@@ -1,50 +1,103 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
-import { ArrowUpRight, Code2, ExternalLink } from 'lucide-react'
+import { ArrowUpRight, Code2, ExternalLink, GitBranch } from 'lucide-react'
+import { TechBadge } from '@/components/shared/TechLogo'
+import VisualCover from '@/components/shared/VisualCover'
 import { getPortfolioContent } from '@/sanity/lib/content'
+
+export const metadata: Metadata = {
+  title: 'Projects & Architecture Case Studies',
+  description:
+    'Infrastructure, secrets management, Wazuh SIEM security monitoring, and AWS CI/CD engineering case studies by Md. Jakir Hosen.',
+}
 
 export default async function ProjectsPage() {
   const { projects } = await getPortfolioContent()
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div className="mb-12 max-w-3xl">
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-primary">Featured Work</p>
-        <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">Infrastructure and platform case studies.</h1>
+        <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          Featured Work
+        </p>
+        <h1 className="text-4xl font-bold tracking-tight text-text-main sm:text-5xl">
+          Infrastructure &amp; security case studies.
+        </h1>
+        <p className="mt-4 text-lg leading-7 text-text-muted">
+          Detailed engineering breakdowns across HashiCorp Vault disaster recovery, Wazuh SIEM detection rules, and AWS microservice delivery.
+        </p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-2">
         {projects.map((project) => (
-          <article key={project.slug} className="group overflow-hidden rounded-2xl border border-border bg-surface/70">
-            <div className="relative h-64 overflow-hidden border-b border-border">
-              {project.coverImage && <Image src={project.coverImage} alt={project.title} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />}
-            </div>
+          <article
+            key={project.slug}
+            className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xs transition hover:border-electric/50 hover:shadow-md"
+          >
+            <VisualCover
+              src={project.coverImage}
+              alt={project.title}
+              category={project.category}
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="h-56"
+            />
 
-            <div className="p-6">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">{project.category}</span>
-                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[10px] uppercase tracking-[0.18em] text-emerald-300">{project.status}</span>
+            <div className="flex flex-1 flex-col p-6">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                  {project.category}
+                </span>
+                <span className="rounded-full border border-primary/20 bg-surface px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                  {project.status}
+                </span>
               </div>
 
-              <h2 className="mb-3 text-2xl font-semibold text-white">{project.title}</h2>
-              <p className="mb-6 text-base leading-7 text-slate-300">{project.shortDescription}</p>
+              <h2 className="mb-3 text-2xl font-bold text-text-main transition group-hover:text-primary">
+                <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+              </h2>
+              <p className="mb-6 flex-1 text-sm leading-7 text-text-muted sm:text-base">{project.shortDescription}</p>
 
               <div className="mb-6 flex flex-wrap gap-2">
-                {project.technologies.slice(0, 6).map((tech) => (
-                  <span key={tech} className="rounded-full border border-border bg-background px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-slate-300">{tech}</span>
+                {project.technologies.slice(0, 5).map((tech) => (
+                  <TechBadge key={tech} name={tech} compact />
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Link href={`/projects/${project.slug}`} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-slate-950">View Case Study <ArrowUpRight className="h-4 w-4" /></Link>
+              <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-dark"
+                >
+                  Case Study <ArrowUpRight className="h-4 w-4" />
+                </Link>
                 {project.githubUrl && (
-                  <a href={project.githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm text-slate-200 hover:border-primary/60 hover:text-primary">
-                    <Code2 className="h-4 w-4" /> Source
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-main transition hover:border-electric hover:text-primary"
+                  >
+                    <Code2 className="h-4 w-4 text-primary" /> GitHub
+                  </a>
+                )}
+                {project.gitlabUrl && (
+                  <a
+                    href={project.gitlabUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-main transition hover:border-electric hover:text-primary"
+                  >
+                    <GitBranch className="h-4 w-4 text-primary" /> GitLab
                   </a>
                 )}
                 {project.liveUrl && (
-                  <a href={project.liveUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm text-slate-200 hover:border-primary/60 hover:text-primary">
-                    <ExternalLink className="h-4 w-4" /> Live
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-main transition hover:border-electric hover:text-primary"
+                  >
+                    <ExternalLink className="h-4 w-4 text-cyan" /> Live
                   </a>
                 )}
               </div>
